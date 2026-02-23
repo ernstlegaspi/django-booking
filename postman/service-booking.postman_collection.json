@@ -1,0 +1,577 @@
+{
+  "info": {
+    "_postman_id": "e3e6a0e3-5476-4920-9d28-6f22f06f84aa",
+    "name": "Service Booking (Django SSR)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Server-rendered Django routes tested via session + CSRF form posts. Run `python manage.py seed_sample_data` first."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const d = new Date();",
+          "d.setDate(d.getDate() + 1);",
+          "if (d.getDay() === 0) d.setDate(d.getDate() + 1);",
+          "pm.collectionVariables.set('booking_date', d.toISOString().slice(0, 10));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "customer_username",
+      "value": "customer1"
+    },
+    {
+      "key": "customer_password",
+      "value": "Customer@123"
+    },
+    {
+      "key": "admin_username",
+      "value": "adminops"
+    },
+    {
+      "key": "admin_password",
+      "value": "AdminOps@123"
+    },
+    {
+      "key": "service_id",
+      "value": "1"
+    },
+    {
+      "key": "staff_id",
+      "value": "1"
+    },
+    {
+      "key": "booking_date",
+      "value": ""
+    },
+    {
+      "key": "booking_time",
+      "value": "09:00"
+    },
+    {
+      "key": "booking_id",
+      "value": "1"
+    },
+    {
+      "key": "csrf_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Public Pages",
+      "item": [
+        {
+          "name": "GET Home",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/"
+          }
+        },
+        {
+          "name": "GET Services",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/services/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth (Customer)",
+      "item": [
+        {
+          "name": "GET Login Page (Capture CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cookieToken = pm.cookies.get('csrftoken');",
+                  "if (cookieToken) pm.collectionVariables.set('csrf_token', cookieToken);",
+                  "const body = pm.response.text();",
+                  "const m = body.match(/name=['\\\"]csrfmiddlewaretoken['\\\"] value=['\\\"]([^'\\\"]+)['\\\"]/);",
+                  "if (m) pm.collectionVariables.set('csrf_token', m[1]);",
+                  "pm.test('CSRF token set', function () {",
+                  "  pm.expect(pm.collectionVariables.get('csrf_token')).to.be.ok;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/accounts/login/"
+          }
+        },
+        {
+          "name": "POST Login Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/accounts/login/"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrf_token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{customer_username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{customer_password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "next",
+                  "value": "/",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{base_url}}/accounts/login/"
+          }
+        },
+        {
+          "name": "POST Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrf_token}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{base_url}}/accounts/logout/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Booking Flow (Customer)",
+      "item": [
+        {
+          "name": "GET Book Start (Capture CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('csrftoken');",
+                  "if (token) pm.collectionVariables.set('csrf_token', token);",
+                  "const body = pm.response.text();",
+                  "const serviceOption = body.match(/name=\\\"service\\\"[\\s\\S]*?<option value=\\\"(\\d+)\\\"/);",
+                  "if (serviceOption) pm.collectionVariables.set('service_id', serviceOption[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/book/start/"
+          }
+        },
+        {
+          "name": "POST Book Start",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/book/start/"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrf_token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "service",
+                  "value": "{{service_id}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{base_url}}/book/start/"
+          }
+        },
+        {
+          "name": "GET Book Schedule (Capture CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('csrftoken');",
+                  "if (token) pm.collectionVariables.set('csrf_token', token);",
+                  "const body = pm.response.text();",
+                  "const staffOption = body.match(/name=\\\"staff\\\"[\\s\\S]*?<option value=\\\"(\\d+)\\\"/);",
+                  "if (staffOption) pm.collectionVariables.set('staff_id', staffOption[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/book/schedule/"
+          }
+        },
+        {
+          "name": "POST Book Schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/book/schedule/"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrf_token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "staff",
+                  "value": "{{staff_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "date",
+                  "value": "{{booking_date}}",
+                  "type": "text"
+                },
+                {
+                  "key": "time",
+                  "value": "{{booking_time}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{base_url}}/book/schedule/"
+          }
+        },
+        {
+          "name": "GET Book Confirm (Capture CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('csrftoken');",
+                  "if (token) pm.collectionVariables.set('csrf_token', token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/book/confirm/"
+          }
+        },
+        {
+          "name": "POST Book Confirm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const locationHeader = pm.response.headers.get('Location');",
+                  "if (locationHeader) {",
+                  "  const m = locationHeader.match(/\\/bookings\\/(\\d+)\\//);",
+                  "  if (m) pm.collectionVariables.set('booking_id', m[1]);",
+                  "}",
+                  "const body = pm.response.text();",
+                  "const htmlMatch = body.match(/Booking #(\\d+)/);",
+                  "if (htmlMatch) {",
+                  "  pm.collectionVariables.set('booking_id', htmlMatch[1]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/book/confirm/"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrf_token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "notes",
+                  "value": "Booked from Postman collection.",
+                  "type": "text"
+                },
+                {
+                  "key": "confirm",
+                  "value": "on",
+                  "type": "text"
+                },
+                {
+                  "key": "pay_now",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{base_url}}/book/confirm/"
+          }
+        },
+        {
+          "name": "GET Booking Detail",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/bookings/{{booking_id}}/"
+          }
+        },
+        {
+          "name": "GET Cancel Page (Capture CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('csrftoken');",
+                  "if (token) pm.collectionVariables.set('csrf_token', token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/bookings/{{booking_id}}/cancel/"
+          }
+        },
+        {
+          "name": "POST Cancel Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/bookings/{{booking_id}}/cancel/"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrf_token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "cancellation_reason",
+                  "value": "Canceled from Postman demo run.",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{base_url}}/bookings/{{booking_id}}/cancel/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth (Admin Ops)",
+      "item": [
+        {
+          "name": "GET Login Page (Capture CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('csrftoken');",
+                  "if (token) pm.collectionVariables.set('csrf_token', token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/accounts/login/"
+          }
+        },
+        {
+          "name": "POST Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/accounts/login/"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrf_token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{admin_username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "next",
+                  "value": "/ops/dashboard/",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{base_url}}/accounts/login/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ops Pages (Admin)",
+      "item": [
+        {
+          "name": "GET Ops Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ops/dashboard/"
+          }
+        },
+        {
+          "name": "GET Ops Services",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ops/services/"
+          }
+        },
+        {
+          "name": "GET Ops Availability",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ops/availability/"
+          }
+        },
+        {
+          "name": "GET Ops Bookings",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ops/bookings/"
+          }
+        }
+      ]
+    }
+  ]
+}

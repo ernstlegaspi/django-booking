@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Service{% endblock %}
+
+{% block content %}
+<section class="narrow">
+    <h1>Edit Service: {{ service.name }}</h1>
+    <form method="post" class="panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Save</button>
+    </form>
+    <p><a href="{% url 'bookings:ops_services' %}">Back to services</a></p>
+</section>
+{% endblock %}

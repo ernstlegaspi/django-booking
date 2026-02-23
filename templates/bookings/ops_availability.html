@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Availability{% endblock %}
+
+{% block content %}
+<section class="split">
+    <div>
+        <h1>Add Availability</h1>
+        <form method="post" class="panel">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn">Add</button>
+        </form>
+    </div>
+    <div>
+        <h2>Current Availability</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Staff</th>
+                    <th>Weekday</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Active</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in availability_items %}
+                    <tr>
+                        <td>{{ item.staff }}</td>
+                        <td>{{ item.get_weekday_display }}</td>
+                        <td>{{ item.start_time }}</td>
+                        <td>{{ item.end_time }}</td>
+                        <td>{{ item.is_available|yesno:"Yes,No" }}</td>
+                        <td><a href="{% url 'bookings:ops_availability_edit' item.id %}">Edit</a></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">No availability entries yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

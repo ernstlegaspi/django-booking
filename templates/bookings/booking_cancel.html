@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Cancel Booking #{{ booking.id }}{% endblock %}
+
+{% block content %}
+<section class="narrow">
+    <h1>Cancel Booking #{{ booking.id }}</h1>
+    <p>Service: <strong>{{ booking.service.name }}</strong> on {{ booking.start_at|date:"Y-m-d H:i" }}</p>
+    <form method="post" class="panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn danger">Confirm Cancellation</button>
+    </form>
+</section>
+{% endblock %}

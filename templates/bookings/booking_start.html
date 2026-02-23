@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Start Booking{% endblock %}
+
+{% block content %}
+<section class="narrow">
+    <h1>Step 1: Choose Service</h1>
+    <form method="post" class="panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Continue</button>
+    </form>
+</section>
+{% endblock %}

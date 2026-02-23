@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Booking #{{ booking.id }}{% endblock %}
+
+{% block content %}
+<section class="narrow">
+    <h1>Booking #{{ booking.id }}</h1>
+    <div class="panel">
+        <p><strong>Service:</strong> {{ booking.service }}</p>
+        <p><strong>Staff:</strong> {{ booking.staff }}</p>
+        <p><strong>Customer:</strong> {{ booking.customer.username }}</p>
+        <p><strong>When:</strong> {{ booking.start_at|date:"Y-m-d H:i" }} to {{ booking.end_at|date:"H:i" }}</p>
+        <p><strong>Status:</strong> {{ booking.get_status_display }}</p>
+        <p><strong>Notes:</strong> {{ booking.notes|default:"None" }}</p>
+        {% if booking.cancellation_reason %}
+            <p><strong>Cancellation reason:</strong> {{ booking.cancellation_reason }}</p>
+        {% endif %}
+        {% if booking.payment %}
+            <p><strong>Payment:</strong> {{ booking.payment.status }} ({{ booking.payment.currency|upper }} {{ booking.payment.amount }})</p>
+        {% endif %}
+    </div>
+
+    {% if booking.status != "canceled" %}
+        <a class="btn btn-secondary" href="{% url 'bookings:booking_cancel' booking.id %}">Cancel Booking</a>
+    {% endif %}
+
+    {% if can_review %}
+        <a class="btn" href="{% url 'bookings:review_create' booking.id %}">Leave Review</a>
+    {% endif %}
+
+    {% if review %}
+        <div class="panel">
+            <h2>Your Review</h2>
+            <p><strong>{{ review.rating }}/5</strong></p>
+            <p>{{ review.comment|default:"No comment." }}</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

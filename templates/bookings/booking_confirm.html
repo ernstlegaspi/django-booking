@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Booking{% endblock %}
+
+{% block content %}
+<section class="narrow">
+    <h1>Step 3: Confirm</h1>
+    <div class="panel">
+        <p><strong>Service:</strong> {{ service.name }}</p>
+        <p><strong>Staff:</strong> {{ staff }}</p>
+        <p><strong>Date/Time:</strong> {{ start_at|date:"Y-m-d H:i" }}</p>
+        <p><strong>Price:</strong> ${{ service.price }}</p>
+    </div>
+
+    <form method="post" class="panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Confirm Booking</button>
+    </form>
+</section>
+{% endblock %}

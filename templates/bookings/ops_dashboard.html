@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Ops Dashboard{% endblock %}
+
+{% block content %}
+<section>
+    <h1>Admin Ops Dashboard</h1>
+    <div class="card-grid metrics">
+        <article class="card">
+            <h2>{{ total_bookings }}</h2>
+            <p>Total bookings</p>
+        </article>
+        <article class="card">
+            <h2>{{ pending_bookings }}</h2>
+            <p>Pending bookings</p>
+        </article>
+        <article class="card">
+            <h2>{{ today_bookings }}</h2>
+            <p>Bookings today</p>
+        </article>
+        <article class="card">
+            <h2>{{ active_staff }}</h2>
+            <p>Active staff</p>
+        </article>
+        <article class="card">
+            <h2>${{ estimated_revenue }}</h2>
+            <p>Estimated revenue</p>
+        </article>
+    </div>
+
+    <div class="actions">
+        <a class="btn" href="{% url 'bookings:ops_services' %}">Manage Services</a>
+        <a class="btn" href="{% url 'bookings:ops_availability' %}">Manage Availability</a>
+        <a class="btn" href="{% url 'bookings:ops_bookings' %}">Manage Bookings</a>
+    </div>
+</section>
+
+<section>
+    <h2>Upcoming Appointments</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>When</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Staff</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in upcoming %}
+                <tr>
+                    <td>{{ booking.start_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ booking.customer.username }}</td>
+                    <td>{{ booking.service.name }}</td>
+                    <td>{{ booking.staff }}</td>
+                    <td>{{ booking.get_status_display }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5">No upcoming appointments.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

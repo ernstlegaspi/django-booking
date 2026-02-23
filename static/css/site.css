@@ -1,0 +1,265 @@
+:root {
+    --bg: #f7f7f2;
+    --bg-panel: #ffffff;
+    --text: #1f2933;
+    --text-muted: #52606d;
+    --border: #d9e2ec;
+    --accent: #b33a3a;
+    --accent-dark: #902e2e;
+    --accent-alt: #2f6f62;
+    --danger: #7d1616;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(circle at top right, #ece6d8 0%, var(--bg) 45%, #fefefe 100%);
+    color: var(--text);
+    line-height: 1.45;
+}
+
+a {
+    color: var(--accent-dark);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.container {
+    width: min(1100px, 92vw);
+    margin: 0 auto;
+}
+
+.site-header {
+    background: #f2efe6;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+}
+
+.nav-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 64px;
+}
+
+.brand {
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.inline-form {
+    margin: 0;
+}
+
+.link-button {
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--accent-dark);
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.content {
+    padding: 1.3rem 0 2rem;
+}
+
+.hero {
+    background: linear-gradient(135deg, #f8ebe8 0%, #f2efe6 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1.2rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.btn {
+    display: inline-block;
+    padding: 0.55rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn:hover {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    text-decoration: none;
+}
+
+.btn-secondary {
+    background: var(--accent-alt);
+    border-color: var(--accent-alt);
+}
+
+.btn-secondary:hover {
+    background: #25594f;
+    border-color: #25594f;
+}
+
+.btn-small {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.85rem;
+}
+
+.danger {
+    background: var(--danger);
+    border-color: var(--danger);
+}
+
+.narrow {
+    width: min(680px, 96vw);
+}
+
+.panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.card-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem;
+}
+
+.metrics .card {
+    text-align: center;
+}
+
+.split {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+}
+
+th,
+td {
+    padding: 0.55rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: #faf7f0;
+}
+
+ul.messages {
+    list-style: none;
+    padding: 0;
+}
+
+.message {
+    margin-bottom: 0.6rem;
+    padding: 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+}
+
+.message.success {
+    border-color: #2c8e6e;
+    background: #e9fbf5;
+}
+
+.message.warning {
+    border-color: #c1801e;
+    background: #fff5e6;
+}
+
+.message.error {
+    border-color: #c43d3d;
+    background: #fff0f0;
+}
+
+.filter-bar {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+}
+
+.inline-update {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+input,
+select,
+textarea,
+button {
+    font: inherit;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem;
+    background: #fff;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+@media (max-width: 700px) {
+    .nav-wrap {
+        min-height: auto;
+        padding: 0.8rem 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+    }
+
+    .inline-update {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

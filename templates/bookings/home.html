@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Service Booking | Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Book Services in Minutes</h1>
+    <p>Simple scheduling for customers and practical operations tools for staff and admins.</p>
+    <div class="actions">
+        <a class="btn" href="{% url 'bookings:service_catalog' %}">View Services</a>
+        {% if user.is_authenticated %}
+            <a class="btn btn-secondary" href="{% url 'bookings:booking_start' %}">Start Booking</a>
+        {% else %}
+            <a class="btn btn-secondary" href="{% url 'bookings:signup' %}">Create Account</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="panel">
+    <h2>About This Website</h2>
+    <p>
+        This platform helps service businesses manage appointments end-to-end: customers can browse and book,
+        while staff can manage availability, bookings, and operations from one place.
+    </p>
+</section>
+
+<section>
+    <h2>How Booking Works</h2>
+    <div class="card-grid">
+        <article class="card">
+            <h3>1. Choose Service</h3>
+            <p>Pick a service from the catalog that matches your needs.</p>
+        </article>
+        <article class="card">
+            <h3>2. Pick Schedule</h3>
+            <p>Select a staff member, date, and an available time slot.</p>
+        </article>
+        <article class="card">
+            <h3>3. Confirm</h3>
+            <p>Review details, confirm the booking, and receive confirmation.</p>
+        </article>
+    </div>
+</section>
+{% endblock %}

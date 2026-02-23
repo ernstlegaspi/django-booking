@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Booking{% endblock %}
+
+{% block content %}
+<section class="narrow">
+    <h1>Step 2: Pick Date and Time</h1>
+    <p>Service: <strong>{{ service.name }}</strong> ({{ service.duration_minutes }} min)</p>
+    <form method="post" class="panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Continue to Confirmation</button>
+    </form>
+
+    {% if available_times %}
+        <div class="panel">
+            <h2>Current Available Times</h2>
+            <p>{{ available_times|join:", " }}</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

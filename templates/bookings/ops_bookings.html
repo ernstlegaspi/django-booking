@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Bookings{% endblock %}
+
+{% block content %}
+<section>
+    <h1>Manage Bookings</h1>
+    <form method="get" class="panel filter-bar">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="">All</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if value == status_filter %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Filter</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>When</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Staff</th>
+                <th>Status</th>
+                <th>Update</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in bookings %}
+                <tr>
+                    <td><a href="{% url 'bookings:booking_detail' booking.id %}">#{{ booking.id }}</a></td>
+                    <td>{{ booking.start_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ booking.customer.username }}</td>
+                    <td>{{ booking.service.name }}</td>
+                    <td>{{ booking.staff }}</td>
+                    <td>{{ booking.get_status_display }}</td>
+                    <td>
+                        <form method="post" action="{% url 'bookings:ops_booking_status' booking.id %}" class="inline-update">
+                            {% csrf_token %}
+                            <select name="status">
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}" {% if value == booking.status %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="text" name="cancellation_reason" value="{{ booking.cancellation_reason }}" placeholder="Cancellation reason">
+                            <button type="submit" class="btn btn-small">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7">No bookings found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
